@@ -1,0 +1,31 @@
+name: Project Ollama Config
+version: 1.0.0
+
+models:
+  # Your custom "Senior Engineer" model
+  - name: Senior Python Engineer
+    provider: ollama
+    model: sr-py-be-engineer:latest
+    apiBase: http://localhost:11434
+    roles:
+      - apply
+      - autocomplete
+      - chat
+      - edit
+      - embed
+
+  # (Optional) A faster standard model for generic chat
+  - name: Qwen 14B Coder
+    provider: ollama
+    model: qwen2.5-coder:14b
+
+# Use a fast model for "Tab" autocomplete (Ghost text)
+tabAutocompleteModel:
+  provider: ollama
+  model: qwen2.5-coder:14b  # Or use a smaller model like qwen2.5-coder:7b for speed
+
+# (Optional) Custom commands to access quickly with "/"
+customCommands:
+  - name: test
+    prompt: "Write a comprehensive set of unit tests for the selected code. It should setup, run, and teardown."
+    description: "Generate unit tests"
