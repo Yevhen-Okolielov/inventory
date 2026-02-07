@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi import FastAPI, HTTPException, Depends, status, Response
 from typing import List
 import asyncpg
 from app.models import ServerCreate, ServerResponse, ServerUpdate
@@ -30,8 +30,8 @@ async def create_server(server: ServerCreate, conn: asyncpg.Connection = Depends
         return dict(row)
     except asyncpg.UniqueViolationError:
         raise HTTPException(status_code=409, detail="Hostname already exists")
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 @app.get("/servers", response_model=List[ServerResponse])
 async def list_servers(conn: asyncpg.Connection = Depends(get_db_conn)):
@@ -93,4 +93,4 @@ async def delete_server(server_id: int, conn: asyncpg.Connection = Depends(get_d
 
     if not row:
         raise HTTPException(status_code=404, detail="Server not found")
-    return
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

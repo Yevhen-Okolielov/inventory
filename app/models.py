@@ -17,7 +17,7 @@ class ServerCreate(ServerBase):
     pass
 
 class ServerUpdate(BaseModel):
-    hostname: Optional[str] = None
+    hostname: Optional[str] = Field(default=None, min_length=1)
     ip_address: Optional[IPvAnyAddress] = None
     state: Optional[ServerState] = None
 
