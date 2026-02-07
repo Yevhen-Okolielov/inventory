@@ -1,4 +1,6 @@
+import logging
 import os
+
 import asyncpg
 from dotenv import load_dotenv
 
@@ -12,21 +14,39 @@ DB_NAME = os.getenv("POSTGRES_DB")
 DB_PORT = os.getenv("POSTGRES_PORT")
 DB_HOST = os.getenv("POSTGRES_HOST")
 
+REQUIRED_ENV_VARS = {
+    "POSTGRES_USER": DB_USER,
+    "POSTGRES_PASSWORD": DB_PASS,
+    "POSTGRES_DB": DB_NAME,
+    "POSTGRES_PORT": DB_PORT,
+    "POSTGRES_HOST": DB_HOST,
+}
+
 DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+
+logger = logging.getLogger(__name__)
 
 class Database:
     def __init__(self):
         self.pool = None
 
     async def connect(self):
-        print(f"Connecting to {DATABASE_URL}...") # Debug print
+        missing_env_vars = [
+            name for name, value in REQUIRED_ENV_VARS.items() if not value
+        ]
+        if missing_env_vars:
+            raise RuntimeError(
+                "Missing required database environment variables: "
+                + ", ".join(missing_env_vars)
+            )
+        logger.info("Connecting to database.")
         self.pool = await asyncpg.create_pool(dsn=DATABASE_URL)
-        print("Database connection pool created.")
+        logger.info("Database connection pool created.")
 
     async def disconnect(self):
         if self.pool:
             await self.pool.close()
-            print("Database connection pool closed.")
+            logger.info("Database connection pool closed.")
 
 db = Database()
 
@@ -55,4 +75,3 @@ async def get_db_conn():
 #             print(f"Converted character to integer: {int_char}")
 #         except ValueError:
 #             print(f"Cannot convert character '{char}' to integer")
-

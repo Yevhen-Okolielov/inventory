@@ -1,20 +1,22 @@
-import typer
-import requests
-import json
+import os
 from typing import Optional
+
+import requests
+import typer
 from rich.console import Console
 from rich.table import Table
 
 app = typer.Typer()
 console = Console()
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv("INVENTORY_API_URL", "http://127.0.0.1:8000")
+REQUEST_TIMEOUT = 10
 
 @app.command()
 def list():
     """List all servers"""
     try:
-        response = requests.get(f"{API_URL}/servers")
+        response = requests.get(f"{API_URL}/servers", timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         servers = response.json()
 
@@ -37,7 +39,9 @@ def list():
 def get(server_id: int):
     """Get details of a single server by ID"""
     try:
-        response = requests.get(f"{API_URL}/servers/{server_id}")
+        response = requests.get(
+            f"{API_URL}/servers/{server_id}", timeout=REQUEST_TIMEOUT
+        )
 
         if response.status_code == 200:
             server = response.json()
@@ -56,7 +60,9 @@ def get(server_id: int):
         elif response.status_code == 404:
             console.print(f"[bold red]Error:[/bold red] Server with ID {server_id} not found.")
         else:
-            console.print(f"[bold red]Failed:[/bold red] {response.text}")
+            console.print(
+                f"[bold red]Failed ({response.status_code}):[/bold red] {response.text}"
+            )
 
     except Exception as e:
         console.print(f"[bold red]Error:[/bold red] {e}")
@@ -70,11 +76,15 @@ def create(
     """Create a new server"""
     payload = {"hostname": hostname, "ip_address": ip, "state": state}
     try:
-        response = requests.post(f"{API_URL}/servers", json=payload)
+        response = requests.post(
+            f"{API_URL}/servers", json=payload, timeout=REQUEST_TIMEOUT
+        )
         if response.status_code == 201:
             console.print(f"[bold green]Success![/bold green] Created server: {response.json()}")
         else:
-            console.print(f"[bold red]Failed:[/bold red] {response.text}")
+            console.print(
+                f"[bold red]Failed ({response.status_code}):[/bold red] {response.text}"
+            )
     except Exception as e:
         console.print(f"[bold red]Error:[/bold red] {e}")
 
@@ -101,14 +111,18 @@ def update(
         return
 
     try:
-        response = requests.put(f"{API_URL}/servers/{server_id}", json=payload)
+        response = requests.put(
+            f"{API_URL}/servers/{server_id}", json=payload, timeout=REQUEST_TIMEOUT
+        )
 
         if response.status_code == 200:
             console.print(f"[bold green]Success![/bold green] Updated server: {response.json()}")
         elif response.status_code == 404:
             console.print(f"[bold red]Error:[/bold red] Server with ID {server_id} not found.")
         else:
-            console.print(f"[bold red]Failed:[/bold red] {response.text}")
+            console.print(
+                f"[bold red]Failed ({response.status_code}):[/bold red] {response.text}"
+            )
 
     except Exception as e:
         console.print(f"[bold red]Error:[/bold red] {e}")
@@ -117,11 +131,15 @@ def update(
 def delete(server_id: int):
     """Delete a server by ID"""
     try:
-        response = requests.delete(f"{API_URL}/servers/{server_id}")
+        response = requests.delete(
+            f"{API_URL}/servers/{server_id}", timeout=REQUEST_TIMEOUT
+        )
         if response.status_code == 204:
             console.print(f"[bold green]Success![/bold green] Server {server_id} deleted.")
         else:
-            console.print(f"[bold red]Failed:[/bold red] {response.text}")
+            console.print(
+                f"[bold red]Failed ({response.status_code}):[/bold red] {response.text}"
+            )
     except Exception as e:
         console.print(f"[bold red]Error:[/bold red] {e}")
 

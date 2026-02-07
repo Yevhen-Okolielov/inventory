@@ -23,7 +23,7 @@ docker compose ps
 
 Database Port: 5432 (Exposed locally for debugging)
 
-Default credentials: Defined in .env
+Default credentials: Defined in .env (copy from .env.example)
 
 Init: Schema is automatically applied from init.sql.
 
@@ -76,6 +76,8 @@ curl -X DELETE http://127.0.0.1:8000/servers/1
 The command-line interface (`app/cli.py`) interacts directly with the running API.
 
 **Usage:** `python3 app/cli.py [COMMAND] [ARGS]`
+
+Set `INVENTORY_API_URL` to target a different API base URL (defaults to `http://127.0.0.1:8000`).
 
 | Command | Arguments | Description | Example |
 | :--- | :--- | :--- | :--- |
@@ -160,5 +162,6 @@ pip install -r requirements.txt
 
 # Run the API
 uvicorn app.main:app --reload --port 8080
-```
 
+Note: Docker Compose runs the API on port 8000, while the local `uvicorn` example above uses port 8080. Adjust the CLI `INVENTORY_API_URL` if you change ports.
+```

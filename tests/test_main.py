@@ -107,6 +107,15 @@ def test_update_server_success(mock_db_conn):
     assert response.json()["ip_address"] == "10.0.0.99"
 
 
+def test_update_server_no_fields(mock_db_conn):
+    """Test updating a server with no fields provided"""
+    response = client.put("/servers/1", json={})
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "No fields provided for update"
+    mock_db_conn.fetchrow.assert_not_called()
+
+
 def test_create_server_invalid_state(mock_db_conn):
     """Test validation for invalid state values"""
     payload = {
@@ -153,3 +162,13 @@ def test_delete_server_success(mock_db_conn):
     # Verify the SQL contained DELETE
     args = mock_db_conn.fetchrow.call_args[0]
     assert "DELETE FROM servers" in args[0]
+
+
+def test_delete_server_not_found(mock_db_conn):
+    """Test deleting a non-existent server"""
+    mock_db_conn.fetchrow.return_value = None
+
+    response = client.delete("/servers/999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Server not found"
